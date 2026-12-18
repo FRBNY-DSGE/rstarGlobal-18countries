@@ -431,7 +431,12 @@ std_theta = .5;
 
 
 C(1:54,2)        = mean_theta;  % Updated to 54 variables (18 countries * 3 variables)
-C([1:18 36:54],1) = mean_theta;  % Updated to 18 countries
+C([1:18 37:54],1) = mean_theta;  % short (1:18) + long (37:54) rates load on r*w; inflation (19:36) does not. Was 36:54 (Infl_dk bug, fixed 2026-12-17)
+% Sanity check (added 2026-12-17): the hard-coded C(...) = mean_theta lines above must
+% not change WHICH loadings are zero relative to the Ctr design matrix. This catches
+% off-by-one index ranges such as the old C([1:18 36:54],1) bug, which made Infl_dk load on r*w.
+assert(isequal(C(:,1:r)~=0, Ctr~=0), 'MainModel:CtrMismatch', ...
+    'C(:,1:r) zero pattern differs from Ctr: check the C(...) = mean_theta index ranges above');
 % C(1:24,2)        = mean_theta;  % Updated to 24 variables (8 countries * 3 variables)
 % C([1:8 17:24],1) = mean_theta;  % Original 7 + Australia
 

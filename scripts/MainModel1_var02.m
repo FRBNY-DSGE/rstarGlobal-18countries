@@ -309,6 +309,11 @@ std_theta = .5;
 
 C(1:21,2)        = mean_theta;
 C([1:7 15:21],1) = mean_theta;
+% Sanity check (added 2026-12-17): the hard-coded C(...) = mean_theta lines above must
+% not change WHICH loadings are zero relative to the Ctr design matrix. This catches
+% off-by-one index ranges such as the old C([1:18 36:54],1) bug, which made Infl_dk load on r*w.
+assert(isequal(C(:,1:r)~=0, Ctr~=0), 'MainModel:CtrMismatch', ...
+    'C(:,1:r) zero pattern differs from Ctr: check the C(...) = mean_theta index ranges above');
 
 
 lambda       = .2;  % Minnesota prior
